@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 60
     env:
       STACK: ${{ needs.stack.outputs.commit }}
+      # ESP-IDF 5.5. Con espressif32 9.0.0 (ESP-IDF 6.1) AgIsoStack++ todavia no compila.
+      PLATFORM: espressif32@6.12.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,6 +42,8 @@ jobs:
       - name: Compilar
         run: |
           sed -i "s|AgIsoStack-plus-plus\.git.*|AgIsoStack-plus-plus.git#$STACK|" platformio.ini
+          sed -i "s|^platform = espressif32[[:space:]]*$|platform = $PLATFORM|" platformio.ini
+          grep -q "^platform = $PLATFORM" platformio.ini
           pio run -e esp32dev
           test "$(git -C .pio/libdeps/esp32dev/AgIsoStack* rev-parse HEAD)" = "$STACK"
       - name: Un solo archivo para grabar desde 0x0
